@@ -84,20 +84,7 @@
                                 </div>
                             </div>
 
-                            <!-- Quick Actions -->
-                            <div class="mt-6 pt-4 border-t border-gray-200">
-                                <h5 class="text-sm font-medium text-gray-900 mb-3">Quick Actions</h5>
-                                <div class="space-y-2">
-                                    <a href="{{ route('maintenance-management.create-record', $equipment) }}" 
-                                       class="block w-full px-3 py-2 text-sm text-center bg-green-600 text-white rounded-md hover:bg-green-700 transition duration-200">
-                                        Add Maintenance Record
-                                    </a>
-                                    <a href="{{ route('maintenance-management.schedule') }}" 
-                                       class="block w-full px-3 py-2 text-sm text-center bg-blue-600 text-white rounded-md hover:bg-blue-700 transition duration-200">
-                                        View Maintenance Schedule
-                                    </a>
-                                </div>
-                            </div>
+
                         </div>
                     </div>
                 </div>
@@ -106,12 +93,8 @@
                 <div class="lg:col-span-2">
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div class="p-6">
-                            <div class="flex justify-between items-center mb-4">
+                            <div class="mb-4">
                                 <h4 class="text-md font-medium text-gray-900">Maintenance Records</h4>
-                                <a href="{{ route('maintenance-management.create-record', $equipment) }}" 
-                                   class="text-sm text-red-600 hover:text-red-800">
-                                    <i class="fas fa-plus mr-1"></i>Add Record
-                                </a>
                             </div>
 
                             @if($maintenanceRecords->count() > 0)
@@ -121,8 +104,7 @@
                                             <tr>
                                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
                                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Performed</th>
-                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Technician</th>
-                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cost</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Performed By</th>
                                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                                             </tr>
                                         </thead>
@@ -140,7 +122,7 @@
                                                         <div class="text-sm text-gray-500">{{ $record->created_at->format('g:i A') }}</div>
                                                     </td>
                                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                                        {{ $record->performedBy ? $record->performedBy->name : 'Not specified' }}
+                                                        {{ $record->performed_by ?: 'Not specified' }}
                                                     </td>
                                                     <td class="px-6 py-4 whitespace-nowrap">
                                                         @if($record->cost)
@@ -200,12 +182,6 @@
                                     </svg>
                                     <h3 class="mt-2 text-sm font-medium text-gray-900">No maintenance records</h3>
                                     <p class="mt-1 text-sm text-gray-500">Get started by adding your first maintenance record.</p>
-                                    <div class="mt-6">
-                                        <a href="{{ route('maintenance-management.create-record', $equipment) }}" 
-                                           class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700">
-                                            <i class="fas fa-plus mr-2"></i>Add Maintenance Record
-                                        </a>
-                                    </div>
                                 </div>
                             @endif
                         </div>

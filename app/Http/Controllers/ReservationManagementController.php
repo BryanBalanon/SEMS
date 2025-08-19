@@ -67,17 +67,26 @@ class ReservationManagementController extends Controller
         $equipment = Equipment::orderBy('name')->get();
 
         // Get statistics
-        $stats = [
-            'total' => Reservation::count(),
-            'pending' => Reservation::where('status', 'pending')->count(),
-            'approved' => Reservation::where('status', 'approved')->count(),
-            'denied' => Reservation::where('status', 'denied')->count(),
-            'picked_up' => Reservation::where('status', 'picked_up')->count(),
-            'returned' => Reservation::where('status', 'returned')->count(),
-            'completed' => Reservation::where('status', 'completed')->count(),
-        ];
+        $totalReservations = Reservation::count();
+        $pendingReservations = Reservation::where('status', 'pending')->count();
+        $approvedReservations = Reservation::where('status', 'approved')->count();
+        $deniedReservations = Reservation::where('status', 'denied')->count();
+        $pickedUpReservations = Reservation::where('status', 'picked_up')->count();
+        $returnedReservations = Reservation::where('status', 'returned')->count();
+        $completedReservations = Reservation::where('status', 'completed')->count();
 
-        return view('reservation-management.index', compact('reservations', 'categories', 'equipment', 'stats'));
+        return view('reservation-management.index', compact(
+            'reservations', 
+            'categories', 
+            'equipment', 
+            'totalReservations',
+            'pendingReservations',
+            'approvedReservations',
+            'deniedReservations',
+            'pickedUpReservations',
+            'returnedReservations',
+            'completedReservations'
+        ));
     }
 
     public function show(Reservation $reservation)
@@ -338,6 +347,68 @@ class ReservationManagementController extends Controller
         return view('reservation-management.reports', compact(
             'monthlyTrends', 'statusDistribution', 'equipmentPopularity', 'userActivity', 'year', 'month'
         ));
+    }
+
+    public function generatePDF(Request $request)
+    {
+        try {
+            // Get filters from request
+            $filters = $request->only(['status', 'user', 'equipment', 'category', 'date_from', 'date_to', 'borrow_date_from', 'borrow_date_to']);
+            
+            // Build query with filters
+            $query = Reservation::with(['user', 'items.equipment.category']);
+            
+            if ($request->filled('status')) {
+                $query->where('status', $request->status);
+            }
+            
+            if ($request->filled('user')) {
+                $query->where(function($q) use ($request) {
+                    $q->whereHas('user', function($userQuery) use ($request) {
+                        $userQuery->where('name', 'like', '%' . $request->user . '%')
+                                  ->orWhere('email', 'like', '%' . $request->user . '%');
+                    })->orWhere('name', 'like', '%' . $request->user . '%')
+                      ->orWhere('email', 'like', '%' . $request->user . '%');
+                });
+            }
+            
+            if ($request->filled('equipment')) {
+                $query->whereHas('items.equipment', function($equipmentQuery) use ($request) {
+                    $equipmentQuery->where('name', 'like', '%' . $request->equipment . '%');
+                });
+            }
+            
+            if ($request->filled('category')) {
+                $query->whereHas('items.equipment.category', function($categoryQuery) use ($request) {
+                    $categoryQuery->where('id', $request->category);
+                });
+            }
+            
+            if ($request->filled('date_from')) {
+                $query->whereDate('created_at', '>=', $request->date_from);
+            }
+            if ($request->filled('date_to')) {
+                $query->whereDate('created_at', '<=', $request->date_to);
+            }
+            if ($request->filled('borrow_date_from')) {
+                $query->whereDate('borrow_date', '>=', $request->borrow_date_from);
+            }
+            if ($request->filled('borrow_date_to')) {
+                $query->whereDate('borrow_date', '<=', $request->borrow_date_to);
+            }
+            
+            $reservations = $query->latest()->get();
+            
+            // Generate PDF
+            $pdf = \App\Services\PDFService::generateReservationReport($reservations, $filters);
+            
+            $filename = 'reservation_report_' . now()->format('Y-m-d_H-i-s') . '.pdf';
+            
+            return $pdf->download($filename);
+        } catch (\Exception $e) {
+            \Log::error('PDF Generation Error: ' . $e->getMessage());
+            return back()->withErrors(['error' => 'Failed to generate PDF: ' . $e->getMessage()]);
+        }
     }
 
     public function exportReservations(Request $request)

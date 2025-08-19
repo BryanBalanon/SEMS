@@ -60,6 +60,45 @@
                 </div>
             </div>
 
+            <!-- Generate Report (Date Range) -->
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
+                <div class="p-6">
+                    <form method="GET" action="{{ route('equipment-management.generate-pdf') }}" class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">From</label>
+                            <input type="date" name="date_from" value="{{ request('date_from') }}" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">To</label>
+                            <input type="date" name="date_to" value="{{ request('date_to') }}" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Quick Range</label>
+                            <select name="quick" onchange="applyQuickRange(this)" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                                <option value="">Custom</option>
+                                <option value="30">Last 30 days</option>
+                                <option value="90">Last 90 days</option>
+                                <option value="365">Last 365 days</option>
+                            </select>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition duration-200">
+                                <i class="fas fa-file-pdf mr-2"></i>Generate Report
+                            </button>
+                        </div>
+                    </form>
+                    <script>
+                        function applyQuickRange(sel){
+                            const days = parseInt(sel.value||0); if(!days) return;
+                            const to = new Date();
+                            const from = new Date(); from.setDate(to.getDate()-days);
+                            document.querySelector('input[name="date_from"]').value = from.toISOString().slice(0,10);
+                            document.querySelector('input[name="date_to"]').value = to.toISOString().slice(0,10);
+                        }
+                    </script>
+                </div>
+            </div>
+
             <!-- Equipment Table -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
@@ -71,6 +110,7 @@
                                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Equipment</th>
                                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
                                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Instances</th>
                                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
                                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
@@ -98,9 +138,7 @@
                                                     <div>
                                                         <div class="text-sm font-medium text-gray-900">{{ $item->name }}</div>
                                                         <div class="text-sm text-gray-500">{{ $item->brand ?: 'No brand' }}</div>
-                                                        @if($item->serial_number)
-                                                            <div class="text-xs text-gray-400">S/N: {{ $item->serial_number }}</div>
-                                                        @endif
+                                                        
                                                     </div>
                                                 </div>
                                             </td>
@@ -118,6 +156,33 @@
                                                         $percentage = $item->quantity_total > 0 ? ($item->quantity_available / $item->quantity_total) * 100 : 0;
                                                     @endphp
                                                     <div class="bg-red-600 h-2 rounded-full" style="width: {{ $percentage }}%"></div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm text-gray-900">
+                                                    <span class="font-medium">{{ $item->instances->count() }}</span> instances
+                                                </div>
+                                                <div class="text-xs text-gray-500">
+                                                    @if($item->instances->count() > 0)
+                                                        @php
+                                                            $availableInstances = $item->instances->where('is_available', true)->count();
+                                                            $damagedInstances = $item->instances->where('condition', 'damaged')->count();
+                                                            $needsRepairInstances = $item->instances->where('condition', 'needs_repair')->count();
+                                                        @endphp
+                                                        <div class="mt-1 space-y-1">
+                                                            @if($availableInstances > 0)
+                                                                <span class="inline-flex px-1 py-0.5 text-xs rounded bg-green-100 text-green-800">{{ $availableInstances }} available</span>
+                                                            @endif
+                                                            @if($damagedInstances > 0)
+                                                                <span class="inline-flex px-1 py-0.5 text-xs rounded bg-red-100 text-red-800">{{ $damagedInstances }} damaged</span>
+                                                            @endif
+                                                            @if($needsRepairInstances > 0)
+                                                                <span class="inline-flex px-1 py-0.5 text-xs rounded bg-yellow-100 text-yellow-800">{{ $needsRepairInstances }} needs repair</span>
+                                                            @endif
+                                                        </div>
+                                                    @else
+                                                        <span class="text-gray-400">No instances</span>
+                                                    @endif
                                                 </div>
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
@@ -140,19 +205,25 @@
                                                 @endif
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                                <div class="flex space-x-2">
+                                                <div class="flex flex-wrap gap-2">
                                                     <a href="{{ route('equipment-management.show', $item) }}" 
-                                                       class="text-blue-600 hover:text-blue-900">
-                                                        <i class="fas fa-eye mr-1"></i>View
+                                                       class="inline-flex items-center px-3 py-1.5 rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition">
+                                                        <i class="fas fa-eye mr-1.5"></i>View
                                                     </a>
                                                     <a href="{{ route('equipment-management.edit', $item) }}" 
-                                                       class="text-indigo-600 hover:text-indigo-900">
-                                                        <i class="fas fa-edit mr-1"></i>Edit
+                                                       class="inline-flex items-center px-3 py-1.5 rounded-md bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+                                                        <i class="fas fa-edit mr-1.5"></i>Edit
                                                     </a>
                                                     <a href="{{ route('equipment-management.maintenance', $item) }}" 
-                                                       class="text-green-600 hover:text-green-900">
-                                                        <i class="fas fa-tools mr-1"></i>Maintenance
+                                                       class="inline-flex items-center px-3 py-1.5 rounded-md bg-green-50 text-green-700 hover:bg-green-100 border border-green-200 transition">
+                                                        <i class="fas fa-tools mr-1.5"></i>Maintenance
                                                     </a>
+                                                    <form method="POST" action="{{ route('instances.add', $item) }}">
+                                                        @csrf
+                                                        <button type="submit" class="inline-flex items-center px-3 py-1.5 rounded-md bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200 transition">
+                                                            <i class="fas fa-plus mr-1.5"></i>Add Instance
+                                                        </button>
+                                                    </form>
                                                 </div>
                                             </td>
                                         </tr>

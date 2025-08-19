@@ -96,12 +96,12 @@
                         <div class="bg-gray-50 rounded-lg p-4">
                             <h3 class="font-medium text-gray-900 mb-3">Borrower Information</h3>
                             <div class="space-y-2 text-sm text-gray-600">
-                                <p><strong>Name:</strong> {{ $reservation->user->name }}</p>
-                                <p><strong>Email:</strong> {{ $reservation->user->email }}</p>
-                                @if($reservation->user->contact_number)
+                                <p><strong>Name:</strong> {{ $reservation->user ? $reservation->user->name : $reservation->name }}</p>
+                                <p><strong>Email:</strong> {{ $reservation->user ? $reservation->user->email : $reservation->email }}</p>
+                                @if($reservation->user && $reservation->user->contact_number)
                                     <p><strong>Contact:</strong> {{ $reservation->user->contact_number }}</p>
                                 @endif
-                                @if($reservation->user->department)
+                                @if($reservation->user && $reservation->user->department)
                                     <p><strong>Department:</strong> {{ $reservation->user->department }}</p>
                                 @endif
                             </div>
@@ -234,10 +234,6 @@
                             <a href="{{ route('equipment.index') }}" 
                                class="bg-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-400 transition duration-150">
                                 Browse Equipment
-                            </a>
-                            <a href="{{ route('reservations.index') }}" 
-                               class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition duration-150">
-                                View Reservations
                             </a>
                         </div>
                         

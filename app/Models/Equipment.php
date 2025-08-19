@@ -14,7 +14,7 @@ class Equipment extends Model
         'category_id',
         'description',
         'brand',
-        'serial_number',
+        // 'serial_number',
         'quantity_total',
         'quantity_available',
         'wishlist_count',
@@ -62,6 +62,29 @@ class Equipment extends Model
         return $this->hasMany(ReservationItem::class);
     }
 
+    public function instances()
+    {
+        return $this->hasMany(EquipmentInstance::class);
+    }
+
+    public function availableInstances()
+    {
+        return $this->instances()->where('is_available', true)->where('is_active', true);
+    }
+
+    /**
+     * Recalculate and persist quantity_total and quantity_available based on instances.
+     */
+    public function recalculateCounts(): void
+    {
+        $newTotal = $this->instances()->where('is_active', true)->count();
+        $newAvailable = $this->instances()->where('is_active', true)->where('is_available', true)->count();
+        $this->forceFill([
+            'quantity_total' => $newTotal,
+            'quantity_available' => $newAvailable,
+        ])->save();
+    }
+
     public function wishlists()
     {
         return $this->hasMany(Wishlist::class);
@@ -81,5 +104,23 @@ class Equipment extends Model
         } else {
             return 'available';
         }
+    }
+
+    // Get available instances count
+    public function getAvailableInstancesCountAttribute()
+    {
+        return $this->instances()->where('is_available', true)->where('is_active', true)->count();
+    }
+
+    // Get instances that need maintenance
+    public function getInstancesNeedingMaintenanceAttribute()
+    {
+        return $this->instances()->where('next_maintenance_date', '<=', now())->get();
+    }
+
+    // Get instances that are overdue for maintenance
+    public function getOverdueInstancesAttribute()
+    {
+        return $this->instances()->where('next_maintenance_date', '<', now())->get();
     }
 }

@@ -40,11 +40,7 @@
                                 id="reservations-tab">
                             Reservations ({{ $reservations->count() }})
                         </button>
-                        <button onclick="showTab('wishlists')" 
-                                class="tab-button border-b-2 border-transparent py-4 px-1 text-sm font-medium text-gray-500 hover:text-gray-700"
-                                id="wishlists-tab">
-                            Wishlist Items ({{ $wishlists->count() }})
-                        </button>
+
                     </nav>
                 </div>
 
@@ -117,50 +113,7 @@
                         @endif
                     </div>
 
-                    <!-- Wishlists Tab -->
-                    <div id="wishlists-content" class="tab-content hidden">
-                        @if($wishlists->count() > 0)
-                            <div class="space-y-4">
-                                @foreach($wishlists as $wishlist)
-                                    <div class="border rounded-lg p-4">
-                                        <div class="flex justify-between items-start">
-                                            <div class="flex-1">
-                                                <div class="flex items-center space-x-2 mb-2">
-                                                    <span class="text-xs text-gray-500">{{ $wishlist->created_at->format('M d, Y H:i') }}</span>
-                                                </div>
-                                                
-                                                <div class="text-sm font-medium text-gray-900">{{ $wishlist->equipment->name }}</div>
-                                                
-                                                @if($wishlist->notes)
-                                                    <div class="mt-2">
-                                                        <span class="text-sm font-medium text-gray-700">Notes:</span>
-                                                        <span class="text-sm text-gray-600">{{ $wishlist->notes }}</span>
-                                                    </div>
-                                                @endif
-                                                
-                                                <div class="mt-2 text-sm text-gray-500">
-                                                    Equipment Category: {{ $wishlist->equipment->category->name }}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
-                            
-                            <!-- Pagination for Wishlists -->
-                            <div class="mt-6">
-                                {{ $wishlists->links() }}
-                            </div>
-                        @else
-                            <div class="text-center py-8">
-                                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
-                                </svg>
-                                <h3 class="mt-2 text-sm font-medium text-gray-900">No wishlist items found</h3>
-                                <p class="mt-1 text-sm text-gray-500">This user hasn't added any items to their wishlist yet.</p>
-                            </div>
-                        @endif
-                    </div>
+
                 </div>
             </div>
         </div>

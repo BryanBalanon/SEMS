@@ -123,26 +123,25 @@
                             <h4 class="text-lg font-semibold text-gray-900 mb-4">Activity Statistics</h4>
                             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                                 <div class="text-center">
-                                    <div class="text-2xl font-bold text-blue-600">{{ $stats['total_reservations'] }}</div>
+                                    <div class="text-2xl font-bold text-blue-600">{{ $totalReservations }}</div>
                                     <div class="text-sm text-gray-600">Total Reservations</div>
                                 </div>
                                 <div class="text-center">
-                                    <div class="text-2xl font-bold text-yellow-600">{{ $stats['pending_reservations'] }}</div>
+                                    <div class="text-2xl font-bold text-yellow-600">{{ $pendingReservations }}</div>
                                     <div class="text-sm text-gray-600">Pending Reservations</div>
                                 </div>
                                 <div class="text-center">
-                                    <div class="text-2xl font-bold text-green-600">{{ $stats['approved_reservations'] }}</div>
+                                    <div class="text-2xl font-bold text-green-600">{{ $approvedReservations }}</div>
                                     <div class="text-sm text-gray-600">Approved Reservations</div>
                                 </div>
                                 <div class="text-center">
-                                    <div class="text-2xl font-bold text-purple-600">{{ $stats['total_wishlists'] }}</div>
-                                    <div class="text-sm text-gray-600">Wishlist Items</div>
+                                    
                                 </div>
                             </div>
                             <div class="mt-4 pt-4 border-t border-gray-200">
                                 <div class="text-sm text-gray-600">
                                     <span class="font-medium">Last Activity:</span> 
-                                    {{ $stats['last_activity']->diffForHumans() }}
+                                    {{ $lastActivity->diffForHumans() }}
                                 </div>
                             </div>
                         </div>
@@ -199,37 +198,7 @@
                     </div>
                 </div>
 
-                <!-- Recent Wishlists -->
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6">
-                        <div class="flex justify-between items-center mb-4">
-                            <h4 class="text-lg font-semibold text-gray-900">Recent Wishlist Items</h4>
-                            <a href="{{ route('profile-user-management.activity', $user) }}" 
-                               class="text-sm text-red-600 hover:text-red-800">View All</a>
-                        </div>
-                        @if($recentWishlists->count() > 0)
-                            <div class="space-y-3">
-                                @foreach($recentWishlists as $wishlist)
-                                    <div class="border rounded-lg p-3">
-                                        <div class="flex justify-between items-start">
-                                            <div class="flex-1">
-                                                <div class="text-sm text-gray-500 mb-1">{{ $wishlist->created_at->format('M d, Y') }}</div>
-                                                <div class="text-sm font-medium text-gray-900">{{ $wishlist->equipment->name }}</div>
-                                                @if($wishlist->notes)
-                                                    <div class="text-sm text-gray-600 mt-1">{{ $wishlist->notes }}</div>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
-                        @else
-                            <div class="text-center py-4">
-                                <p class="text-gray-500">No wishlist items found</p>
-                            </div>
-                        @endif
-                    </div>
-                </div>
+
             </div>
         </div>
     </div>

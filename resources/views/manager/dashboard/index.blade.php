@@ -27,7 +27,25 @@
                             </div>
                             <div class="ml-4">
                                 <p class="text-sm font-medium text-gray-600">Total Equipment</p>
-                                <p class="text-2xl font-bold text-gray-900">{{ $stats['total_equipment'] }}</p>
+                                <p class="text-2xl font-bold text-gray-900">{{ $totalEquipment }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border border-gray-200">
+                    <div class="p-6">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center">
+                                    <svg class="h-5 w-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-600">Total Instances</p>
+                                <p class="text-2xl font-bold text-gray-900">{{ $totalInstances }}</p>
                             </div>
                         </div>
                     </div>
@@ -44,8 +62,8 @@
                                 </div>
                             </div>
                             <div class="ml-4">
-                                <p class="text-sm font-medium text-gray-600">Available Equipment</p>
-                                <p class="text-2xl font-bold text-gray-900">{{ $stats['available_equipment'] }}</p>
+                                <p class="text-sm font-medium text-gray-600">Available Instances</p>
+                                <p class="text-2xl font-bold text-gray-900">{{ $availableInstances }}</p>
                             </div>
                         </div>
                     </div>
@@ -62,8 +80,8 @@
                                 </div>
                             </div>
                             <div class="ml-4">
-                                <p class="text-sm font-medium text-gray-600">Pending Requests</p>
-                                <p class="text-2xl font-bold text-gray-900">{{ $stats['pending_reservations'] }}</p>
+                                <p class="text-sm font-medium text-gray-600">Pending Reservations</p>
+                                <p class="text-2xl font-bold text-gray-900">{{ $pendingReservations }}</p>
                             </div>
                         </div>
                     </div>
@@ -81,7 +99,44 @@
                             </div>
                             <div class="ml-4">
                                 <p class="text-sm font-medium text-gray-600">Active Reservations</p>
-                                <p class="text-2xl font-bold text-gray-900">{{ $stats['active_reservations'] ?? 0 }}</p>
+                                <p class="text-2xl font-bold text-gray-900">{{ $approvedReservations }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border border-gray-200">
+                    <div class="p-6">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center">
+                                    <svg class="h-5 w-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-600">Overdue Reservations</p>
+                                <p class="text-2xl font-bold text-gray-900">{{ $overdueReservations }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border border-gray-200">
+                    <div class="p-6">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
+                                    <svg class="h-5 w-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-bold text-gray-600">Instances Needing Repair</p>
+                                <p class="text-2xl font-bold text-gray-900">{{ $instancesNeedingMaintenance }}</p>
                             </div>
                         </div>
                     </div>
@@ -154,26 +209,20 @@
                             <h3 class="text-lg font-semibold text-gray-900">Recent Reservations</h3>
                             <a href="{{ route('reservations.index') }}" class="text-red-600 hover:text-red-800 text-sm font-medium">View All</a>
                         </div>
-                        @if($recent_reservations->count() > 0)
+                        @if($recentReservations->count() > 0)
                             <div class="space-y-3">
-                                @foreach($recent_reservations->take(5) as $reservation)
+                                @foreach($recentReservations->take(5) as $reservation)
                                     <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0">
                                         <div class="flex items-center">
                                             <div class="w-2 h-2 bg-red-500 rounded-full mr-3"></div>
                                             <div>
-                                                <p class="text-sm font-medium text-gray-900">{{ $reservation->user ? $reservation->user->name : 'Guest User' }}</p>
+                                                <p class="text-sm font-medium text-gray-900">{{ $reservation->user ? $reservation->user->email : $reservation->email }}</p>
                                                 <p class="text-xs text-gray-500">{{ $reservation->items->count() }} items • {{ $reservation->created_at->diffForHumans() }}</p>
                                             </div>
                                         </div>
-                                        <div class="flex items-center space-x-2">
-                                            <span class="text-xs px-2 py-1 rounded-full {{ $reservation->status === 'pending' ? 'bg-yellow-100 text-yellow-800' : ($reservation->status === 'approved' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800') }}">
-                                                {{ ucfirst($reservation->status) }}
-                                            </span>
-                                            @if($reservation->status === 'pending')
-                                                <button class="text-xs text-green-600 hover:text-green-800">Approve</button>
-                                                <button class="text-xs text-red-600 hover:text-red-800">Deny</button>
-                                            @endif
-                                        </div>
+                                        <span class="text-xs px-2 py-1 rounded-full {{ $reservation->status === 'pending' ? 'bg-yellow-100 text-yellow-800' : ($reservation->status === 'approved' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800') }}">
+                                            {{ ucfirst($reservation->status) }}
+                                        </span>
                                     </div>
                                 @endforeach
                             </div>
@@ -194,25 +243,25 @@
                             <div class="flex items-center justify-between py-2 border-b border-gray-100">
                                 <div class="flex items-center">
                                     <div class="w-2 h-2 bg-green-500 rounded-full mr-3"></div>
-                                    <span class="text-sm font-medium text-gray-700">Available</span>
+                                    <span class="text-sm font-medium text-gray-700">Available Instances</span>
                                 </div>
-                                <span class="text-lg font-semibold text-green-600">{{ $stats['available_equipment'] }}</span>
+                                <span class="text-lg font-semibold text-green-600">{{ $availableInstances }}</span>
                             </div>
                             
                             <div class="flex items-center justify-between py-2 border-b border-gray-100">
                                 <div class="flex items-center">
                                     <div class="w-2 h-2 bg-yellow-500 rounded-full mr-3"></div>
-                                    <span class="text-sm font-medium text-gray-700">Reserved</span>
+                                    <span class="text-sm font-medium text-gray-700">Pending Reservations</span>
                                 </div>
-                                <span class="text-lg font-semibold text-yellow-600">{{ $stats['pending_reservations'] }}</span>
+                                <span class="text-lg font-semibold text-yellow-600">{{ $pendingReservations }}</span>
                             </div>
                             
                             <div class="flex items-center justify-between py-2">
                                 <div class="flex items-center">
                                     <div class="w-2 h-2 bg-red-500 rounded-full mr-3"></div>
-                                    <span class="text-sm font-medium text-gray-700">Unavailable</span>
+                                    <span class="text-sm font-medium text-gray-700">Unavailable Instances</span>
                                 </div>
-                                <span class="text-lg font-semibold text-red-600">{{ $stats['total_equipment'] - $stats['available_equipment'] }}</span>
+                                <span class="text-lg font-semibold text-red-600">{{ $totalInstances - $availableInstances }}</span>
                             </div>
                         </div>
                     </div>

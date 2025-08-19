@@ -55,19 +55,7 @@
                                     @enderror
                                 </div>
 
-                                <div>
-                                    <label for="serial_number" class="block text-sm font-medium text-gray-700">Serial Number</label>
-                                    <input type="text" name="serial_number" id="serial_number" value="{{ old('serial_number') }}"
-                                           class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500">
-                                    @error('serial_number')
-                                        <p class="mt-1 text-sm text-red-600 flex items-center">
-                                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-                                            </svg>
-                                            {{ $message }}
-                                        </p>
-                                    @enderror
-                                </div>
+                                
 
                                 <div>
                                     <label for="category_id" class="block text-sm font-medium text-gray-700">Category *</label>
@@ -186,7 +174,7 @@
                             <h4 class="text-md font-medium text-gray-900 mb-4">Purchase Information</h4>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div>
-                                    <label for="purchase_date" class="block text-sm font-medium text-gray-700">Purchase Date</label>
+                                    <label for="purchase_date" class="block text-sm font-medium text-gray-700">Acquisition Date</label>
                                     <input type="date" name="purchase_date" id="purchase_date" value="{{ old('purchase_date') }}"
                                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500">
                                     @error('purchase_date')
@@ -217,41 +205,7 @@
                             </div>
                         </div>
 
-                        <!-- Maintenance Information -->
-                        <div class="border-t border-gray-200 pt-6">
-                            <h4 class="text-md font-medium text-gray-900 mb-4">Maintenance Information</h4>
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-
-
-                                <div>
-                                    <label for="next_maintenance_date" class="block text-sm font-medium text-gray-700">Next Maintenance Date</label>
-                                    <input type="date" name="next_maintenance_date" id="next_maintenance_date" value="{{ old('next_maintenance_date') }}"
-                                           class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500">
-                                    @error('next_maintenance_date')
-                                        <p class="mt-1 text-sm text-red-600 flex items-center">
-                                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-                                            </svg>
-                                            {{ $message }}
-                                        </p>
-                                    @enderror
-                                </div>
-
-                                <div>
-                                    <label for="maintenance_interval_days" class="block text-sm font-medium text-gray-700">Maintenance Interval (Days)</label>
-                                    <input type="number" name="maintenance_interval_days" id="maintenance_interval_days" value="{{ old('maintenance_interval_days') }}" min="1"
-                                           class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500">
-                                    @error('maintenance_interval_days')
-                                        <p class="mt-1 text-sm text-red-600 flex items-center">
-                                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-                                            </svg>
-                                            {{ $message }}
-                                        </p>
-                                    @enderror
-                                </div>
-                            </div>
-                        </div>
+                        
 
                         <!-- Images -->
                         <div class="border-t border-gray-200 pt-6">

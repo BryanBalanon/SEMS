@@ -7,19 +7,9 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <!-- Header with Actions -->
+            <!-- Header -->
             <div class="flex justify-between items-center mb-6">
                 <h3 class="text-lg font-semibold text-gray-900">Maintenance Management</h3>
-                <div class="flex space-x-2">
-                    <a href="{{ route('maintenance-management.schedule') }}" 
-                       class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition duration-200">
-                        <i class="fas fa-calendar mr-2"></i>Schedule
-                    </a>
-                    <a href="{{ route('maintenance-management.reports') }}" 
-                       class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition duration-200">
-                        <i class="fas fa-chart-bar mr-2"></i>Reports
-                    </a>
-                </div>
             </div>
 
             <!-- Statistics Cards -->
@@ -133,6 +123,39 @@
                 </div>
             </div>
 
+            <!-- Generate Report (Date Range) -->
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
+                <div class="p-6">
+                    <form method="GET" action="{{ route('maintenance-management.generate-pdf') }}" class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">From</label>
+                            <input type="date" name="date_from" value="{{ request('date_from') }}" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">To</label>
+                            <input type="date" name="date_to" value="{{ request('date_to') }}" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Quick Range</label>
+                            <select name="quick" onchange="applyQuickRange(this)" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                                <option value="">Custom</option>
+                                <option value="30">Last 30 days</option>
+                                <option value="90">Last 90 days</option>
+                                <option value="365">Last 365 days</option>
+                            </select>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition">Generate Report</button>
+                        </div>
+                    </form>
+                    <script>
+                        function applyQuickRange(sel){
+                            const days=parseInt(sel.value||0); if(!days) return; const to=new Date(); const from=new Date(); from.setDate(to.getDate()-days); document.querySelector('input[name="date_from"]').value=from.toISOString().slice(0,10); document.querySelector('input[name="date_to"]').value=to.toISOString().slice(0,10);
+                        }
+                    </script>
+                </div>
+            </div>
+
             <!-- Equipment Maintenance Table -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
@@ -165,7 +188,7 @@
                                                     @endif
                                                     <div>
                                                         <div class="text-sm font-medium text-gray-900">{{ $item->name }}</div>
-                                                        <div class="text-sm text-gray-500">{{ $item->model ?: 'No model' }}</div>
+                                                        <div class="text-sm text-gray-500">{{ $item->brand ?: 'No brand' }}</div>
                                                     </div>
                                                 </div>
                                             </td>

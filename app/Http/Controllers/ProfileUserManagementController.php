@@ -21,7 +21,7 @@ class ProfileUserManagementController extends Controller
 
     public function index(Request $request)
     {
-        $query = User::withCount(['reservations', 'wishlists']);
+        $query = User::withCount(['reservations']);
 
         // Apply filters
         if ($request->filled('search')) {
@@ -66,20 +66,23 @@ class ProfileUserManagementController extends Controller
 
     public function show(User $user)
     {
-        $user->load(['reservations.items.equipment', 'wishlists.equipment']);
+        $user->load(['reservations.items.equipment']);
         
         $recentReservations = $user->reservations()->with('items.equipment')->latest()->limit(10)->get();
-        $recentWishlists = $user->wishlists()->with('equipment')->latest()->limit(10)->get();
         
-        $stats = [
-            'total_reservations' => $user->reservations()->count(),
-            'pending_reservations' => $user->reservations()->where('status', 'pending')->count(),
-            'approved_reservations' => $user->reservations()->where('status', 'approved')->count(),
-            'total_wishlists' => $user->wishlists()->count(),
-            'last_activity' => $user->reservations()->latest()->first()?->created_at ?? $user->created_at,
-        ];
+        $totalReservations = $user->reservations()->count();
+        $pendingReservations = $user->reservations()->where('status', 'pending')->count();
+        $approvedReservations = $user->reservations()->where('status', 'approved')->count();
+        $lastActivity = $user->reservations()->latest()->first()?->created_at ?? $user->created_at;
 
-        return view('admin.user-management.show', compact('user', 'recentReservations', 'recentWishlists', 'stats'));
+        return view('admin.user-management.show', compact(
+            'user', 
+            'recentReservations', 
+            'totalReservations',
+            'pendingReservations',
+            'approvedReservations',
+            'lastActivity'
+        ));
     }
 
     public function create()
@@ -287,7 +290,7 @@ class ProfileUserManagementController extends Controller
 
     public function exportUsers(Request $request)
     {
-        $users = User::withCount(['reservations', 'wishlists'])
+        $users = User::withCount(['reservations'])
             ->when($request->filled('role'), function($q) use ($request) {
                 $q->where('role', $request->role);
             })
@@ -305,7 +308,7 @@ class ProfileUserManagementController extends Controller
         $callback = function() use ($users) {
             $file = fopen('php://output', 'w');
             
-            fputcsv($file, ['ID', 'Name', 'Email', 'Role', 'Department', 'Contact Number', 'Address', 'Reservations Count', 'Wishlists Count', 'Status', 'Email Verified', 'Created At']);
+            fputcsv($file, ['ID', 'Name', 'Email', 'Role', 'Department', 'Contact Number', 'Address', 'Reservations Count', 'Status', 'Email Verified', 'Created At']);
             
             foreach ($users as $user) {
                 fputcsv($file, [
@@ -317,7 +320,7 @@ class ProfileUserManagementController extends Controller
                     $user->contact_number,
                     $user->address,
                     $user->reservations_count,
-                    $user->wishlists_count,
+    
                     $user->is_active ? 'Active' : 'Inactive',
                     $user->email_verified_at ? 'Yes' : 'No',
                     $user->created_at
@@ -333,7 +336,7 @@ class ProfileUserManagementController extends Controller
     public function userActivity(User $user)
     {
         $reservations = $user->reservations()->with('items.equipment')->latest()->paginate(15);
-        $wishlists = $user->wishlists()->with('equipment')->latest()->paginate(15);
+
         
         $monthlyActivity = $user->reservations()
             ->selectRaw('YEAR(created_at) as year, MONTH(created_at) as month, COUNT(*) as count')
@@ -343,6 +346,6 @@ class ProfileUserManagementController extends Controller
             ->limit(12)
             ->get();
 
-        return view('admin.user-management.activity', compact('user', 'reservations', 'wishlists', 'monthlyActivity'));
+        return view('admin.user-management.activity', compact('user', 'reservations', 'monthlyActivity'));
     }
 }

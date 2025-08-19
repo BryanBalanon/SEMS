@@ -30,4 +30,9 @@ class ReservationItem extends Model
     {
         return $this->belongsTo(Equipment::class);
     }
+
+    public function instances()
+    {
+        return $this->hasMany(ReservationItemInstance::class);
+    }
 }

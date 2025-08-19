@@ -44,9 +44,7 @@
                                 <div class="flex-1">
                                     <h2 class="text-2xl font-bold text-gray-900">{{ $equipment->name }}</h2>
                                     <p class="text-gray-600">{{ $equipment->brand ?: 'No brand specified' }}</p>
-                                    @if($equipment->serial_number)
-                                        <p class="text-sm text-gray-500">Serial: {{ $equipment->serial_number }}</p>
-                                    @endif
+                                    
                                     <div class="mt-2">
                                         <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
                                             {{ $equipment->category->name }}
@@ -119,17 +117,72 @@
                                                 <span class="text-sm font-medium text-gray-900">{{ $equipment->purchase_date->format('M d, Y') }}</span>
                                             </div>
                                         @endif
-                                        @if($equipment->purchase_price)
-                                            <div class="flex justify-between">
-                                                <span class="text-sm text-gray-600">Purchase Price:</span>
-                                                <span class="text-sm font-medium text-gray-900">${{ number_format($equipment->purchase_price, 2) }}</span>
-                                            </div>
-                                        @endif
+                                        
                                     </div>
                                 </div>
                             </div>
 
-
+                            <!-- Instances Table -->
+                            <div class="mt-8">
+                                <h4 class="text-sm font-medium text-gray-900 mb-3">Instances</h4>
+                                <div class="overflow-x-auto rounded-lg ring-1 ring-gray-200 shadow-sm">
+                                    <table class="min-w-full divide-y divide-gray-200">
+                                        <thead class="bg-gray-50 sticky top-0 z-10">
+                                            <tr>
+                                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Code</th>
+                                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Condition</th>
+                                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Available</th>
+                                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Active</th>
+                                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Location</th>
+                                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="bg-white divide-y divide-gray-200">
+                                            @forelse($equipment->instances as $instance)
+                                                <tr class="hover:bg-gray-50">
+                                                    <td class="px-4 py-2 text-sm text-gray-900">{{ $instance->instance_code }}</td>
+                                                    <td class="px-4 py-2 text-sm">
+                                                        <span class="inline-flex px-2 py-0.5 text-xs rounded-full
+                                                            {{ $instance->condition === 'excellent' ? 'bg-green-100 text-green-800' :
+                                                               ($instance->condition === 'good' ? 'bg-blue-100 text-blue-800' :
+                                                               ($instance->condition === 'fair' ? 'bg-yellow-100 text-yellow-800' :
+                                                               ($instance->condition === 'needs_repair' ? 'bg-orange-100 text-orange-800' :
+                                                               ($instance->condition === 'damaged' ? 'bg-red-100 text-red-800' : 'bg-gray-100 text-gray-800')))) }}">
+                                                            {{ ucfirst(str_replace('_',' ', $instance->condition)) }}
+                                                        </span>
+                                                    </td>
+                                                    <td class="px-4 py-2 text-sm">{{ $instance->is_available ? 'Yes' : 'No' }}</td>
+                                                    <td class="px-4 py-2 text-sm">{{ $instance->is_active ? 'Yes' : 'No' }}</td>
+                                                    <td class="px-4 py-2 text-sm">{{ $instance->location ?? '—' }}</td>
+                                                    <td class="px-4 py-2 text-sm">
+                                                        <div class="flex flex-wrap gap-2">
+                                                            @if(!$instance->is_active)
+                                                                <form method="POST" action="{{ route('instances.restore', $instance->id) }}">
+                                                                    @csrf
+                                                                    <button type="submit" class="inline-flex items-center px-3 py-1.5 rounded-md bg-green-50 text-green-700 hover:bg-green-100 border border-green-200 transition">
+                                                                        <i class="fas fa-undo mr-1.5"></i>Restore
+                                                                    </button>
+                                                                </form>
+                                                            @endif
+                                                            <form id="delete-instance-form-{{ $instance->id }}" method="POST" action="{{ route('instances.destroy', $instance->id) }}" class="hidden">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                            </form>
+                                                            <button type="button" onclick="showConfirmationModal('delete-instance-{{ $instance->id }}')" class="inline-flex items-center px-3 py-1.5 rounded-md bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition">
+                                                                <i class="fas fa-trash mr-1.5"></i>Delete
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            @empty
+                                                <tr>
+                                                    <td class="px-4 py-3 text-sm text-gray-500" colspan="6">No instances available.</td>
+                                                </tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
 
                             <!-- Maintenance Information -->
                             @if($equipment->next_maintenance_date || $equipment->maintenance_interval_days)
@@ -202,6 +255,12 @@
                         <div class="p-6">
                             <h4 class="text-sm font-medium text-gray-900 mb-3">Equipment Actions</h4>
                             <div class="space-y-2">
+                                <form method="POST" action="{{ route('instances.add', $equipment) }}">
+                                    @csrf
+                                    <button type="submit" class="w-full px-3 py-2 bg-gray-100 text-gray-800 rounded-md hover:bg-gray-200 transition duration-200 text-sm border border-gray-200">
+                                        <i class="fas fa-plus mr-2"></i>Add Instance
+                                    </button>
+                                </form>
                                 <button type="button" 
                                         onclick="showConfirmationModal('delete-equipment-modal')"
                                         class="w-full px-3 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition duration-200 text-sm">
@@ -232,6 +291,15 @@
         confirmText="Delete Equipment"
         cancelText="Cancel"
     />
+    @foreach($equipment->instances as $instance)
+        <x-confirmation-modal 
+            id="delete-instance-{{ $instance->id }}"
+            title="Delete Instance"
+            message="Delete instance '{{ $instance->instance_code }}'? This cannot be undone."
+            confirmText="Delete Instance"
+            cancelText="Cancel"
+        />
+    @endforeach
     
     <script>
         // Listen for confirmation events
@@ -239,6 +307,13 @@
             const modalId = event.detail.modalId;
             if (modalId === 'delete-equipment-modal') {
                 const form = document.getElementById('delete-equipment-form');
+                if (form) {
+                    form.submit();
+                }
+            }
+            if (modalId.startsWith('delete-instance-')) {
+                const instanceId = modalId.replace('delete-instance-', '');
+                const form = document.getElementById('delete-instance-form-' + instanceId);
                 if (form) {
                     form.submit();
                 }

@@ -7,19 +7,9 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <!-- Header with Actions -->
+            <!-- Header -->
             <div class="flex justify-between items-center mb-6">
                 <h3 class="text-lg font-semibold text-gray-900">Maintenance Management</h3>
-                <div class="flex space-x-2">
-                    <a href="{{ route('maintenance-management.schedule') }}" 
-                       class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition duration-200">
-                        <i class="fas fa-calendar mr-2"></i>Schedule
-                    </a>
-                    <a href="{{ route('maintenance-management.reports') }}" 
-                       class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition duration-200">
-                        <i class="fas fa-chart-bar mr-2"></i>Reports
-                    </a>
-                </div>
             </div>
 
             <!-- Statistics Cards -->
@@ -133,6 +123,14 @@
                 </div>
             </div>
 
+            <!-- Generate Report Button -->
+            <div class="flex justify-end mb-4">
+                <a href="{{ route('maintenance-management.generate-pdf') }}" 
+                   class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition duration-200">
+                    <i class="fas fa-file-pdf mr-2"></i>Generate Report
+                </a>
+            </div>
+
             <!-- Equipment Maintenance Table -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
@@ -165,7 +163,7 @@
                                                     @endif
                                                     <div>
                                                         <div class="text-sm font-medium text-gray-900">{{ $item->name }}</div>
-                                                        <div class="text-sm text-gray-500">{{ $item->model ?: 'No model' }}</div>
+                                                        <div class="text-sm text-gray-500">{{ $item->brand ?: 'No brand' }}</div>
                                                     </div>
                                                 </div>
                                             </td>
@@ -204,14 +202,14 @@
                                                 @endif
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                                <div class="flex space-x-2">
+                                                <div class="flex flex-wrap gap-2">
                                                     <a href="{{ route('equipment-management.show', $item) }}" 
-                                                       class="text-blue-600 hover:text-blue-900">
-                                                        <i class="fas fa-eye mr-1"></i>View Details
+                                                       class="inline-flex items-center px-3 py-1.5 rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition">
+                                                        <i class="fas fa-eye mr-1.5"></i>View Details
                                                     </a>
                                                     <a href="{{ route('maintenance-management.create-record', $item) }}" 
-                                                       class="text-green-600 hover:text-green-900">
-                                                        <i class="fas fa-plus mr-1"></i>Add Record
+                                                       class="inline-flex items-center px-3 py-1.5 rounded-md bg-green-50 text-green-700 hover:bg-green-100 border border-green-200 transition">
+                                                        <i class="fas fa-plus mr-1.5"></i>Add Record
                                                     </a>
                                                 </div>
                                             </td>

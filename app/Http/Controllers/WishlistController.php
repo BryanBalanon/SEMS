@@ -3,36 +3,44 @@
 namespace App\Http\Controllers;
 
 use App\Models\Equipment;
+use App\Models\Wishlist;
 use Illuminate\Http\Request;
 
 class WishlistController extends Controller
 {
+    /**
+     * Add equipment to wishlist (increments popularity count)
+     */
     public function add(Request $request, Equipment $equipment)
     {
         try {
-            // Increment wishlist count for popularity tracking
-            $equipment->increment('wishlist_count');
-            
-            // If user is logged in, also create a wishlist record
-            if (auth()->check()) {
-                $user = auth()->user();
-                $wishlist = \App\Models\Wishlist::firstOrCreate([
-                    'user_id' => $user->id,
-                    'equipment_id' => $equipment->id
-                ]);
-            }
+            // Increment the wishlist count for this equipment
+            Wishlist::incrementCount($equipment->id);
             
             return response()->json([
                 'success' => true,
-                'message' => 'Added to wishlist successfully!',
-                'wishlist_count' => $equipment->fresh()->wishlist_count
+                'message' => 'Equipment added to wishlist',
+                'wishlist_count' => Wishlist::getCount($equipment->id)
             ]);
+            
         } catch (\Exception $e) {
-            \Log::error('Wishlist error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Error adding to wishlist: ' . $e->getMessage()
+                'message' => 'Failed to add to wishlist'
             ], 500);
         }
+    }
+
+    /**
+     * Get wishlist count for equipment
+     */
+    public function getCount(Equipment $equipment)
+    {
+        $count = Wishlist::getCount($equipment->id);
+        
+        return response()->json([
+            'equipment_id' => $equipment->id,
+            'wishlist_count' => $count
+        ]);
     }
 }

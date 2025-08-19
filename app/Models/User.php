@@ -1,10 +1,9 @@
 <?php
 
 namespace App\Models;
-
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable implements MustVerifyEmail
@@ -58,21 +57,6 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(MaintenanceRecord::class, 'performed_by');
     }
 
-    public function notifications()
-    {
-        return $this->hasMany(Notification::class);
-    }
-
-    public function wishlists()
-    {
-        return $this->hasMany(Wishlist::class);
-    }
-
-    public function activityLogs()
-    {
-        return $this->hasMany(ActivityLog::class);
-    }
-
     public function isAdmin()
     {
         return $this->role === 'admin';
@@ -96,16 +80,6 @@ class User extends Authenticatable implements MustVerifyEmail
     public function hasAnyRole($roles)
     {
         return in_array($this->role, $roles);
-    }
-
-    public function getUnreadNotificationsCount()
-    {
-        return $this->notifications()->where('is_read', false)->count();
-    }
-
-    public function getWishlistCount()
-    {
-        return $this->wishlists()->count();
     }
 
     public function getActiveReservationsCount()

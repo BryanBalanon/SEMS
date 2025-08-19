@@ -11,6 +11,7 @@ class MaintenanceRecord extends Model
 
     protected $fillable = [
         'equipment_id',
+        'equipment_instance_id',
         'performed_by',
         'maintenance_date',
         'maintenance_type',
@@ -35,8 +36,10 @@ class MaintenanceRecord extends Model
         return $this->belongsTo(Equipment::class);
     }
 
-    public function performedBy()
+    public function equipmentInstance()
     {
-        return $this->belongsTo(User::class, 'performed_by');
+        return $this->belongsTo(EquipmentInstance::class);
     }
+
+    // performed_by is now a string field, not a foreign key
 }

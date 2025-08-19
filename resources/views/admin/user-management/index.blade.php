@@ -52,8 +52,7 @@
                                     <option value="">All Status</option>
                                     <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active</option>
                                     <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactive</option>
-                                    <option value="verified" {{ request('status') == 'verified' ? 'selected' : '' }}>Verified</option>
-                                    <option value="unverified" {{ request('status') == 'unverified' ? 'selected' : '' }}>Unverified</option>
+                                    
                                 </select>
                             </div>
 
@@ -95,7 +94,7 @@
                                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
                                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
                                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Activity</th>
+                                        
                                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                                     </tr>
                                 </thead>
@@ -141,11 +140,7 @@
                                                     </span>
                                                 </div>
                                             </td>
-                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                                                            <div class="text-sm text-gray-900">{{ $user->reservations_count }} reservations</div>
-                            <div class="text-sm text-gray-500">{{ $user->wishlists_count }} wishlist items</div>
-                            <div class="text-sm text-gray-500">Role: {{ ucfirst($user->role) }}</div>
-                                            </td>
+                                            
                                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                                 <div class="flex space-x-2">
                                                     <a href="{{ route('profile-user-management.show', $user) }}" 

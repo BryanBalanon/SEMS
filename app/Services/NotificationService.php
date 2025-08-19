@@ -2,31 +2,16 @@
 
 namespace App\Services;
 
-use App\Models\Notification;
 use App\Models\Reservation;
 use App\Models\User;
-use App\Mail\ReservationStatusMail;
+use App\Mail\ReservationCreatedMail;
+use App\Mail\ReservationStatusUpdatedMail;
 use Illuminate\Support\Facades\Mail;
 
 class NotificationService
 {
     public static function createReservationCreatedNotification(Reservation $reservation)
     {
-        $message = "Your reservation has been submitted successfully! Your reservation code is: {$reservation->reservation_code}. Please wait for approval.";
-
-        // Create in-app notification for authenticated users only
-        if ($reservation->user_id) {
-            Notification::create([
-                'user_id' => $reservation->user_id,
-                'type' => 'reservation_created',
-                'title' => 'Reservation Submitted',
-                'message' => $message,
-                'is_read' => false,
-                'related_type' => Reservation::class,
-                'related_id' => $reservation->id,
-            ]);
-        }
-
         // Send email notification
         $emailToSend = null;
         $userName = null;
@@ -62,19 +47,6 @@ class NotificationService
             $message .= "\n\nRemarks: {$remarks}";
         }
 
-        // Create in-app notification for authenticated users only
-        if ($reservation->user_id) {
-            Notification::create([
-                'user_id' => $reservation->user_id,
-                'type' => 'reservation_status',
-                'title' => 'Reservation Status Update',
-                'message' => $message,
-                'is_read' => false,
-                'related_type' => Reservation::class,
-                'related_id' => $reservation->id,
-            ]);
-        }
-
         // Send email notification to both authenticated users and guest users
         $emailToSend = null;
         $userName = null;
@@ -100,7 +72,7 @@ class NotificationService
 
         try {
             // Send email using the new Mailable class
-            Mail::to($email)->send(new ReservationStatusMail($reservation, 'created', null, $recipientName));
+            Mail::to($email)->send(new ReservationCreatedMail($reservation, $recipientName));
 
             // Log successful email sending
             \Log::info("Reservation created email sent successfully to {$email} for reservation {$reservation->reservation_code}");
@@ -125,7 +97,7 @@ class NotificationService
 
         try {
             // Send email using the new Mailable class
-            Mail::to($emailToSend)->send(new ReservationStatusMail($reservation, $status, $remarks, $recipientName));
+            Mail::to($emailToSend)->send(new ReservationStatusUpdatedMail($reservation, $status, $remarks, $recipientName));
 
             // Log successful email sending
             \Log::info("Reservation status email sent successfully to {$emailToSend} for reservation {$reservation->reservation_code}");

@@ -76,7 +76,8 @@ class EquipmentManagementController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'brand' => 'nullable|string|max:255',
-            'serial_number' => 'nullable|string|max:255|unique:equipment',
+            // Drop top-level serial number; instances have unique codes
+            // 'serial_number' => 'nullable|string|max:255|unique:equipment',
             'category_id' => 'required|exists:equipment_categories,id',
             'description' => 'nullable|string|max:1000',
             'quantity_total' => 'required|integer|min:1',
@@ -85,16 +86,15 @@ class EquipmentManagementController extends Controller
             'location' => 'nullable|string|max:255',
             'purchase_date' => 'nullable|date',
             'purchase_price' => 'nullable|numeric|min:0',
-            'next_maintenance_date' => 'nullable|date|after_or_equal:today',
-            'maintenance_interval_days' => 'nullable|integer|min:1',
+            // Removed maintenance scheduling from create; handled by records
             'is_active' => 'boolean',
             'images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ], [
             'name.required' => 'Equipment name is required.',
             'name.max' => 'Equipment name cannot exceed 255 characters.',
             'brand.max' => 'Brand name cannot exceed 255 characters.',
-            'serial_number.unique' => 'This serial number is already in use.',
-            'serial_number.max' => 'Serial number cannot exceed 255 characters.',
+            // 'serial_number.unique' => 'This serial number is already in use.',
+            // 'serial_number.max' => 'Serial number cannot exceed 255 characters.',
             'category_id.required' => 'Please select a category.',
             'category_id.exists' => 'Selected category is invalid.',
             'description.max' => 'Description cannot exceed 1000 characters.',
@@ -144,7 +144,7 @@ class EquipmentManagementController extends Controller
 
     public function show(Equipment $equipment)
     {
-        $equipment->load(['category', 'images', 'maintenanceRecords']);
+        $equipment->load(['category', 'images', 'maintenanceRecords', 'instances']);
         $maintenanceRecords = $equipment->maintenanceRecords()->latest()->paginate(10);
         
         $viewPath = auth()->user()->isAdmin() ? 'admin.equipment-management.show' : 'manager.equipment-management.show';
@@ -318,5 +318,100 @@ class EquipmentManagementController extends Controller
         $image->delete();
 
         return back()->with('success', 'Image deleted successfully');
+    }
+
+    public function reports()
+    {
+        // Equipment by category
+        $equipmentByCategory = Equipment::with('category')
+            ->selectRaw('category_id, COUNT(*) as count')
+            ->groupBy('category_id')
+            ->with('category')
+            ->get();
+
+        // Equipment by condition
+        $equipmentByCondition = Equipment::selectRaw('condition, COUNT(*) as count')
+            ->groupBy('condition')
+            ->get();
+
+        // Equipment by availability
+        $equipmentByAvailability = [
+            'available' => Equipment::where('quantity_available', '>', 0)->count(),
+            'unavailable' => Equipment::where('quantity_available', 0)->count(),
+            'needs_maintenance' => Equipment::where('next_maintenance_date', '<=', now())->count(),
+        ];
+
+        // Most borrowed equipment
+        $mostBorrowed = DB::table('reservation_items')
+            ->join('equipment', 'reservation_items.equipment_id', '=', 'equipment.id')
+            ->select('equipment.name', 'equipment.category_id', DB::raw('SUM(reservation_items.quantity_requested) as total_borrowed'))
+            ->groupBy('equipment.id', 'equipment.name', 'equipment.category_id')
+            ->orderBy('total_borrowed', 'desc')
+            ->limit(10)
+            ->get();
+
+        // Equipment value by category
+        $equipmentValueByCategory = Equipment::with('category')
+            ->selectRaw('category_id, SUM(purchase_price) as total_value')
+            ->whereNotNull('purchase_price')
+            ->groupBy('category_id')
+            ->with('category')
+            ->get();
+
+        $viewPath = auth()->user()->isAdmin() ? 'admin.equipment-management.reports' : 'manager.equipment-management.reports';
+        return view($viewPath, compact(
+            'equipmentByCategory',
+            'equipmentByCondition',
+            'equipmentByAvailability',
+            'mostBorrowed',
+            'equipmentValueByCategory'
+        ));
+    }
+
+    public function generatePDF(Request $request)
+    {
+        try {
+            // Get filters from request
+            $filters = $request->only(['category', 'condition', 'search', 'date_from', 'date_to']);
+            
+            // Build query with filters
+            $query = Equipment::with('category');
+            
+            if ($request->filled('category')) {
+                $query->where('category_id', $request->category);
+            }
+            
+            if ($request->filled('condition')) {
+                $query->where('condition', $request->condition);
+            }
+            
+            if ($request->filled('search')) {
+                $query->where(function($q) use ($request) {
+                    $q->where('name', 'like', '%' . $request->search . '%')
+                      ->orWhere('brand', 'like', '%' . $request->search . '%')
+                      ->orWhere('serial_number', 'like', '%' . $request->search . '%');
+                });
+            }
+            
+            // Date range (use created_at as default, fallback to purchase_date if provided)
+            if ($request->filled('date_from')) {
+                $query->whereDate('created_at', '>=', $request->date_from);
+            }
+            if ($request->filled('date_to')) {
+                $query->whereDate('created_at', '<=', $request->date_to);
+            }
+            
+            $equipment = $query->latest()->get();
+            
+            // Generate PDF
+            $pdf = \App\Services\PDFService::generateEquipmentReport($equipment, $filters);
+            
+            $filename = 'equipment_report_' . now()->format('Y-m-d_H-i-s') . '.pdf';
+            
+            return $pdf->download($filename);
+        } catch (\Exception $e) {
+            \Log::error('PDF Generation Error: ' . $e->getMessage());
+            return back()->withErrors(['error' => 'Failed to generate PDF: ' . $e->getMessage()]);
+        }
     }
 }

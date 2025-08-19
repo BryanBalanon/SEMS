@@ -5,11 +5,55 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>SEMS - Sports Equipment Management System</title>
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-gray-50 dark:bg-gray-900">
+    <!-- Notification System -->
+    <div id="notification-container" class="fixed top-4 right-4 z-50 space-y-2">
+        @if(session('success'))
+            <div class="notification success bg-green-500 text-white px-6 py-4 rounded-lg shadow-lg transform transition-all duration-300 translate-x-full">
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                    </svg>
+                    <span>{{ session('success') }}</span>
+                </div>
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="notification error bg-red-500 text-white px-6 py-4 rounded-lg shadow-lg transform transition-all duration-300 translate-x-full">
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                    </svg>
+                    <span>{{ session('error') }}</span>
+                </div>
+            </div>
+        @endif
+
+        @if($errors->any())
+            <div class="notification error bg-red-500 text-white px-6 py-4 rounded-lg shadow-lg transform transition-all duration-300 translate-x-full">
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                    </svg>
+                    <div>
+                        <div class="font-medium">Please fix the following errors:</div>
+                        <ul class="mt-1 text-sm">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        @endif
+    </div>
+
     <!-- Navigation -->
     <nav class="bg-white dark:bg-gray-800 shadow-lg">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -19,11 +63,16 @@
                     <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">Sports Equipment Management</span>
                 </div>
                 <div class="flex items-center space-x-4">
+                    <!-- Track Reservation Link -->
+                    <a href="{{ route('reservations.track') }}" class="text-white font-semibold hover:text-white px-3 py-2 rounded-md text-sm">
+                        Track Reservation
+                    </a>
+                    
                     <!-- Reservation Cart -->
                     <div class="relative">
                         <button id="cartButton" class="flex items-center space-x-2 bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition duration-150">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5 5m6-5v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6m8 0V9a2 2 0 00-2-2H9a2 2 00-2 2v4.01"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5 5m6-5v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6m8 0V9a2 2 0 00-2-2H9a2 2 0 00-2 2v4.01"></path>
                             </svg>
                             <span>Cart</span>
                             <span id="cartCount" class="bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
@@ -50,17 +99,17 @@
                     </div>
                     
                     @auth
-                        <a href="{{ url('/dashboard') }}" class="text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">
+                        <a href="{{ url('/dashboard') }}" class="text-white font-semibold hover:text-white px-3 py-2 rounded-md text-sm">
                             Dashboard
                         </a>
                         <form method="POST" action="{{ route('logout') }}" class="inline">
                             @csrf
-                            <button type="submit" class="text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">
+                            <button type="submit" class="text-white font-semibold hover:text-white px-3 py-2 rounded-md text-sm">
                                 Logout
                             </button>
                         </form>
                     @else
-                        <a href="{{ route('login') }}" class="text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">
+                        <a href="{{ route('login') }}" class="text-white font-semibold hover:text-white px-3 py-2 rounded-md text-sm">
                             Staff Login
                         </a>
                     @endauth
@@ -72,21 +121,12 @@
     <!-- Hero Section -->
     <div class="bg-red-600 text-white py-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 class="text-4xl font-bold mb-4">Sports Equipment Management System</h1>
-            <p class="text-xl mb-8">University of Baguio Physical Education Office</p>
-            <div class="flex justify-center space-x-4">
-                @auth
-                    <a href="{{ route('equipment.index') }}" class="bg-red-600 text-white px-6 py-3 rounded-md font-medium hover:bg-red-700">
-                        Browse Equipment
-                    </a>
-                @else
-                    <a href="{{ route('equipment.index') }}" class="bg-red-600 text-white px-6 py-3 rounded-md font-medium hover:bg-red-700">
-                        Browse Equipment
-                    </a>
-                @endauth
-            </div>
+            <h1 class="text-4xl font-bold mb-4 drop-shadow">Sports Equipment Management System</h1>
+            <p class="text-xl mb-8 drop-shadow">University of Baguio Physical Education Office</p>
         </div>
     </div>
+
+
 
     <!-- Available Equipment Section -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -100,7 +140,7 @@
                 
                 <select name="category" class="border rounded-lg px-4 py-2">
                     <option value="">All Categories</option>
-                    @foreach(App\Models\EquipmentCategory::where('is_active', true)->get() as $category)
+                    @foreach($categories as $category)
                         <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
                             {{ $category->name }}
                         </option>
@@ -110,7 +150,6 @@
                 <select name="availability" class="border rounded-lg px-4 py-2">
                     <option value="">All Availability</option>
                     <option value="available" {{ request('availability') == 'available' ? 'selected' : '' }}>Available</option>
-                    <option value="limited" {{ request('availability') == 'limited' ? 'selected' : '' }}>Limited</option>
                     <option value="unavailable" {{ request('availability') == 'unavailable' ? 'selected' : '' }}>Unavailable</option>
                 </select>
 
@@ -120,11 +159,25 @@
             </div>
         </form>
 
+        @if(isset($error))
+            <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-md">
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 text-red-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                    </svg>
+                    <div>
+                        <h3 class="text-sm font-medium text-red-800">Error Loading Equipment</h3>
+                        <p class="text-sm text-red-700 mt-1">{{ $error }}</p>
+                    </div>
+                </div>
+            </div>
+        @endif
+
         @if(request('availability') == 'unavailable')
             <div class="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-md">
                 <div class="flex items-center">
                     <svg class="w-5 h-5 text-yellow-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoinjoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
                     </svg>
                     <div>
                         <h3 class="text-sm font-medium text-yellow-800">Unavailable Equipment</h3>
@@ -134,10 +187,32 @@
             </div>
         @endif
 
+        @if($equipment->count() == 0)
+            <div class="text-center py-12">
+                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                </svg>
+                <h3 class="mt-2 text-sm font-medium text-gray-900">No equipment found</h3>
+                <p class="mt-1 text-sm text-gray-500">
+                    @if(request('search') || request('category') || request('availability'))
+                        Try adjusting your search criteria or filters.
+                    @else
+                        No equipment is currently available.
+                    @endif
+                </p>
+                @if(request('search') || request('category') || request('availability'))
+                    <div class="mt-6">
+                        <a href="{{ route('welcome') }}" class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700">
+                            Clear Filters
+                        </a>
+                    </div>
+                @endif
+            </div>
+        @else
         <!-- Equipment Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 text-gray-900">
             @foreach($equipment as $item)
-                <div class="border rounded-lg p-4 hover:shadow-lg transition">
+                <div class="border rounded-lg p-4 bg-white hover:shadow-lg transition">
                     <img src="{{ $item->primary_image ? Storage::url($item->primary_image->image_path) : asset('images/placeholder.jpg') }}" 
                          alt="{{ $item->name }}" class="w-full h-48 object-cover rounded mb-4">
                     
@@ -155,25 +230,15 @@
                         <a href="{{ route('equipment.show', $item) }}" class="text-blue-500 hover:text-blue-700">
                             View Details
                         </a>
+                            
                         @if($item->quantity_available > 0)
-                            <div class="flex items-center space-x-2">
-                                <input type="number" 
-                                       min="1" 
-                                       max="{{ $item->quantity_available }}" 
-                                       value="1" 
-                                       class="w-16 px-2 py-1 border rounded text-sm quantity-input"
-                                       data-equipment-id="{{ $item->id }}">
                                 <button onclick="addToCart({{ $item->id }}, '{{ $item->name }}', {{ $item->quantity_available }})" 
-                                        class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm">
+                                        class="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700">
                                     Add to Cart
                                 </button>
-                            </div>
                         @else
                             <button onclick="addToWishlist({{ $item->id }}, '{{ $item->name }}', event)" 
-                                    class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm">
-                                <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
-                                </svg>
+                                        class="bg-gray-500 text-white px-3 py-1 rounded text-sm hover:bg-gray-600">
                                 Add to Wishlist
                             </button>
                         @endif
@@ -181,6 +246,14 @@
                 </div>
             @endforeach
         </div>
+
+            <!-- Pagination -->
+            @if($equipment->hasPages())
+                <div class="mt-8">
+                    {{ $equipment->appends(request()->query())->links() }}
+                </div>
+            @endif
+        @endif
 
 
     </div>
@@ -325,10 +398,86 @@
 
 
     <script>
+        // Notification system
+        document.addEventListener('DOMContentLoaded', function() {
+            const notifications = document.querySelectorAll('.notification');
+            
+            notifications.forEach(notification => {
+                // Show notification
+                setTimeout(() => {
+                    notification.classList.remove('translate-x-full');
+                }, 100);
+                
+                // Auto-hide after 5 seconds
+                setTimeout(() => {
+                    notification.classList.add('translate-x-full');
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 300);
+                }, 5000);
+                
+                // Add close button functionality
+                const closeButton = document.createElement('button');
+                closeButton.innerHTML = '×';
+                closeButton.className = 'ml-4 text-white hover:text-gray-200 text-xl font-bold';
+                closeButton.onclick = function() {
+                    notification.classList.add('translate-x-full');
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 300);
+                };
+                
+                notification.querySelector('div').appendChild(closeButton);
+            });
+        });
+
+        // Global notification function
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notification-container');
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                warning: 'bg-yellow-500',
+                info: 'bg-blue-500'
+            };
+            
+            const icons = {
+                success: '<path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>',
+                error: '<path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>',
+                warning: '<path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>',
+                info: '<path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>'
+            };
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type} ${colors[type]} text-white px-6 py-4 rounded-lg shadow-lg transform transition-all duration-300 translate-x-full`;
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        ${icons[type]}
+                    </svg>
+                    <span>${message}</span>
+                    <button class="ml-4 text-white hover:text-gray-200 text-xl font-bold" onclick="this.parentElement.parentElement.remove()">×</button>
+                </div>
+            `;
+            
+            container.appendChild(notification);
+            
+            // Show notification
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            }, 5000);
+        }
+
         // Cart functionality
         let cart = [];
-        
-
         
         // Toggle cart dropdown
         document.getElementById('cartButton').addEventListener('click', function() {
@@ -348,38 +497,26 @@
         
         // Add item to cart
         function addToCart(equipmentId, equipmentName, maxAvailable) {
-            const quantityInput = document.querySelector(`input[data-equipment-id="${equipmentId}"]`);
-            const quantity = parseInt(quantityInput.value);
-            
-            if (quantity < 1 || quantity > maxAvailable) {
-                alert('Please enter a valid quantity');
-                return;
-            }
-            
-            // Check if item already in cart
             const existingItem = cart.find(item => item.equipment_id === equipmentId);
+            
             if (existingItem) {
-                existingItem.quantity += quantity;
+                if (existingItem.quantity < maxAvailable) {
+                    existingItem.quantity++;
+                    showNotification(`${equipmentName} quantity increased`, 'success');
+                } else {
+                    showNotification(`Maximum available quantity (${maxAvailable}) already in cart`, 'warning');
+                    return;
+                }
             } else {
                 cart.push({
                     equipment_id: equipmentId,
                     name: equipmentName,
-                    quantity: quantity
+                    quantity: 1
                 });
+                showNotification(`${equipmentName} added to cart`, 'success');
             }
             
             updateCartDisplay();
-            quantityInput.value = 1; // Reset quantity input
-            
-            // Show success message
-            const button = event.target;
-            const originalText = button.textContent;
-            button.textContent = 'Added!';
-            button.classList.add('bg-green-600');
-            setTimeout(() => {
-                button.textContent = originalText;
-                button.classList.remove('bg-green-600');
-            }, 1000);
         }
         
         // Update cart display
@@ -388,14 +525,14 @@
             const cartItems = document.getElementById('cartItems');
             const cartTotalItems = document.getElementById('cartTotalItems');
             
-            cartCount.textContent = cart.length;
-            cartTotalItems.textContent = cart.reduce((total, item) => total + item.quantity, 0);
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+            cartTotalItems.textContent = totalItems;
             
-            // Update cart items display
             cartItems.innerHTML = '';
             cart.forEach((item, index) => {
                 const itemDiv = document.createElement('div');
-                itemDiv.className = 'flex justify-between items-center p-2 bg-gray-50 rounded';
+                itemDiv.className = 'flex items-center justify-between p-2 bg-gray-50 rounded';
                 itemDiv.innerHTML = `
                     <div>
                         <span class="font-medium">${item.name}</span>
@@ -413,8 +550,10 @@
         
         // Remove item from cart
         function removeFromCart(index) {
+            const itemName = cart[index].name;
             cart.splice(index, 1);
             updateCartDisplay();
+            showNotification(`${itemName} removed from cart`, 'info');
         }
         
         // Proceed to reservation
@@ -429,7 +568,25 @@
             modalCartItems.innerHTML = '';
             cart.forEach(item => {
                 const itemDiv = document.createElement('div');
-                itemDiv.innerHTML = `<span>${item.name} x${item.quantity}</span>`;
+                itemDiv.className = 'flex items-center justify-between p-3 bg-white rounded-lg border border-blue-200';
+                itemDiv.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900">${item.name}</p>
+                            <p class="text-sm text-gray-500">Quantity: ${item.quantity}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                            ${item.quantity} item${item.quantity > 1 ? 's' : ''}
+                        </span>
+                    </div>
+                `;
                 modalCartItems.appendChild(itemDiv);
             });
             
@@ -455,7 +612,21 @@
             returnDateInput.min = minReturnDate.toISOString().split('T')[0];
         });
 
-
+        // Form submission handling
+        document.getElementById('reservationForm').addEventListener('submit', function(e) {
+            const submitButton = this.querySelector('button[type="submit"]');
+            const originalText = submitButton.textContent;
+            
+            // Show loading state
+            submitButton.textContent = 'Submitting...';
+            submitButton.disabled = true;
+            
+            // Re-enable after 3 seconds if no response
+            setTimeout(() => {
+                submitButton.textContent = originalText;
+                submitButton.disabled = false;
+            }, 3000);
+        });
 
         // Wishlist functionality (tracks popularity, no user recording)
         function addToWishlist(equipmentId, equipmentName, event) {

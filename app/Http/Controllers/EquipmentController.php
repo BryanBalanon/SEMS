@@ -7,6 +7,7 @@ use App\Models\EquipmentCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use App\Models\EquipmentInstance;
 
 class EquipmentController extends Controller
 {
@@ -39,7 +40,7 @@ class EquipmentController extends Controller
             'description' => 'nullable|string',
             'brand' => 'nullable|string|max:255',
             'model' => 'nullable|string|max:255',
-            'serial_number' => 'nullable|string|max:255',
+            // serial_number removed from system
             'quantity_total' => 'required|integer|min:0',
             'condition' => 'required|in:excellent,good,fair,needs_repair,damaged,lost',
             'location' => 'nullable|string|max:255',
@@ -52,6 +53,20 @@ class EquipmentController extends Controller
         $validated['created_by'] = Auth::id();
 
         $equipment = Equipment::create($validated);
+
+        // Auto-generate instance records per quantity_total
+        if ($equipment->quantity_total > 0) {
+            for ($i = 0; $i < $equipment->quantity_total; $i++) {
+                EquipmentInstance::create([
+                    'equipment_id' => $equipment->id,
+                    'instance_code' => EquipmentInstance::generateInstanceCode($equipment),
+                    'condition' => $equipment->condition,
+                    'is_available' => true,
+                    'is_active' => true,
+                    'location' => $equipment->location,
+                ]);
+            }
+        }
 
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $index => $image) {
@@ -85,7 +100,7 @@ class EquipmentController extends Controller
             'description' => 'nullable|string',
             'brand' => 'nullable|string|max:255',
             'model' => 'nullable|string|max:255',
-            'serial_number' => 'nullable|string|max:255',
+            // serial_number removed from system
             'condition' => 'required|in:excellent,good,fair,needs_repair,damaged,lost',
             'location' => 'nullable|string|max:255',
             'purchase_price' => 'nullable|numeric|min:0',

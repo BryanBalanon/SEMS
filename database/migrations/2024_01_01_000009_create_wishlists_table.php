@@ -10,11 +10,11 @@ return new class extends Migration
     {
         Schema::create('wishlists', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
             $table->foreignId('equipment_id')->constrained('equipment')->onDelete('cascade');
+            $table->integer('wishlist_count')->default(0); // Track popularity count
             $table->timestamps();
             
-            $table->unique(['user_id', 'equipment_id']);
+            $table->unique(['equipment_id']);
         });
     }
 

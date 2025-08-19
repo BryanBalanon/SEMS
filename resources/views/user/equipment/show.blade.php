@@ -113,7 +113,6 @@
                                 <p><strong>Category:</strong> {{ $equipment->category->name }}</p>
                                 <p><strong>Brand:</strong> {{ $equipment->brand ?? 'N/A' }}</p>
                                 <p><strong>Model:</strong> {{ $equipment->model ?? 'N/A' }}</p>
-                                <p><strong>Serial Number:</strong> {{ $equipment->serial_number ?? 'N/A' }}</p>
                                 <p><strong>Location:</strong> {{ $equipment->location ?? 'N/A' }}</p>
                                 
                                 <div class="flex items-center">
@@ -136,7 +135,7 @@
                                     </span>
                                 </div>
 
-                                <p><strong>Purchase Price:</strong> ₱{{ number_format($equipment->purchase_price ?? 0, 2) }}</p>
+                                
                                 <p><strong>Purchase Date:</strong> {{ $equipment->purchase_date ? $equipment->purchase_date->format('M d, Y') : 'N/A' }}</p>
                                 
                                 <div class="mt-4">
@@ -159,20 +158,7 @@
                                              </button>
                                          </div>
                                          
-                                         @auth
-                                             <button onclick="addToWishlist({{ $equipment->id }}, '{{ $equipment->name }}')" 
-                                                     class="bg-red-500 hover:bg-red-700 text-white px-4 py-2 rounded-md font-medium">
-                                                 <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
-                                                 </svg>
-                                                 Add to Wishlist
-                                             </button>
-                                         @else
-                                             <a href="{{ route('login') }}" 
-                                                class="bg-red-500 hover:bg-red-700 text-white px-4 py-2 rounded-md font-medium">
-                                                 Login for Wishlist
-                                             </a>
-                                         @endauth
+
                                      @else
                                          <button onclick="addToWishlist({{ $equipment->id }}, '{{ $equipment->name }}')" 
                                                  class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md font-medium">

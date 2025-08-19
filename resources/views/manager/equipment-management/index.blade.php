@@ -60,6 +60,14 @@
                 </div>
             </div>
 
+            <!-- Generate Report Button -->
+            <div class="flex justify-end mb-4">
+                <a href="{{ route('equipment-management.generate-pdf') }}" 
+                   class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition duration-200">
+                    <i class="fas fa-file-pdf mr-2"></i>Generate Report
+                </a>
+            </div>
+
             <!-- Equipment Table -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
@@ -98,9 +106,7 @@
                                                     <div>
                                                         <div class="text-sm font-medium text-gray-900">{{ $item->name }}</div>
                                                         <div class="text-sm text-gray-500">{{ $item->brand ?: 'No brand' }}</div>
-                                                        @if($item->serial_number)
-                                                            <div class="text-xs text-gray-400">S/N: {{ $item->serial_number }}</div>
-                                                        @endif
+                                                        
                                                     </div>
                                                 </div>
                                             </td>
@@ -140,19 +146,25 @@
                                                 @endif
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                                <div class="flex space-x-2">
+                                                <div class="flex flex-wrap gap-2">
                                                     <a href="{{ route('equipment-management.show', $item) }}" 
-                                                       class="text-blue-600 hover:text-blue-900">
-                                                        <i class="fas fa-eye mr-1"></i>View
+                                                       class="inline-flex items-center px-3 py-1.5 rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition">
+                                                        <i class="fas fa-eye mr-1.5"></i>View
                                                     </a>
                                                     <a href="{{ route('equipment-management.edit', $item) }}" 
-                                                       class="text-indigo-600 hover:text-indigo-900">
-                                                        <i class="fas fa-edit mr-1"></i>Edit
+                                                       class="inline-flex items-center px-3 py-1.5 rounded-md bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+                                                        <i class="fas fa-edit mr-1.5"></i>Edit
                                                     </a>
                                                     <a href="{{ route('equipment-management.maintenance', $item) }}" 
-                                                       class="text-green-600 hover:text-green-900">
-                                                        <i class="fas fa-tools mr-1"></i>Maintenance
+                                                       class="inline-flex items-center px-3 py-1.5 rounded-md bg-green-50 text-green-700 hover:bg-green-100 border border-green-200 transition">
+                                                        <i class="fas fa-tools mr-1.5"></i>Maintenance
                                                     </a>
+                                                    <form method="POST" action="{{ route('instances.add', $item) }}">
+                                                        @csrf
+                                                        <button type="submit" class="inline-flex items-center px-3 py-1.5 rounded-md bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200 transition">
+                                                            <i class="fas fa-plus mr-1.5"></i>Add Instance
+                                                        </button>
+                                                    </form>
                                                 </div>
                                             </td>
                                         </tr>

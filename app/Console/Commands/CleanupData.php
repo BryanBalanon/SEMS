@@ -7,12 +7,10 @@ use App\Models\User;
 use App\Models\Reservation;
 use App\Models\Equipment;
 use App\Models\EquipmentCategory;
-use App\Models\Notification;
 use App\Models\Wishlist;
 use App\Models\MaintenanceRecord;
 use App\Models\ReservationItem;
 use App\Models\EquipmentImage;
-use App\Models\ActivityLog;
 
 class CleanupData extends Command
 {
@@ -44,12 +42,10 @@ class CleanupData extends Command
                 ['Reservations', Reservation::count()],
                 ['Equipment', Equipment::count()],
                 ['Equipment Categories', EquipmentCategory::count()],
-                ['Notifications', Notification::count()],
                 ['Wishlists', Wishlist::count()],
                 ['Maintenance Records', MaintenanceRecord::count()],
                 ['Reservation Items', ReservationItem::count()],
                 ['Equipment Images', EquipmentImage::count()],
-                ['Activity Logs', ActivityLog::count()],
             ]
         );
 
@@ -74,12 +70,6 @@ class CleanupData extends Command
         $this->info('Starting cleanup...');
 
         // Delete data in the correct order to avoid foreign key constraints
-        $this->info('Deleting activity logs...');
-        ActivityLog::truncate();
-
-        $this->info('Deleting notifications...');
-        Notification::truncate();
-
         $this->info('Deleting wishlists...');
         Wishlist::truncate();
 
@@ -102,28 +92,10 @@ class CleanupData extends Command
         EquipmentCategory::truncate();
 
         // Delete regular users (not admin/manager)
-        $this->info('Deleting regular users...');
-        $deletedUsers = User::whereNotIn('role', ['admin', 'manager'])->delete();
-        $this->info("Deleted {$deletedUsers} regular users.");
+        $this->info('Deleting regular user accounts...');
+        User::whereNotIn('role', ['admin', 'manager'])->delete();
 
-        // Show final data counts
-        $this->info('Cleanup completed! Final data counts:');
-        $this->table(
-            ['Model', 'Count'],
-            [
-                ['Users', User::count()],
-                ['Reservations', Reservation::count()],
-                ['Equipment', Equipment::count()],
-                ['Equipment Categories', EquipmentCategory::count()],
-                ['Notifications', Notification::count()],
-                ['Wishlists', Wishlist::count()],
-                ['Maintenance Records', MaintenanceRecord::count()],
-                ['Reservation Items', ReservationItem::count()],
-                ['Equipment Images', EquipmentImage::count()],
-                ['Activity Logs', ActivityLog::count()],
-            ]
-        );
-
-        $this->info('All data has been cleaned up successfully!');
+        $this->info('Cleanup completed successfully!');
+        $this->info('Admin and Manager accounts have been preserved.');
     }
 }

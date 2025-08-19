@@ -10,10 +10,14 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // Create admin user
+        // Remove any existing staff accounts to avoid duplicates
+        $emails = ['11111111@t.ubaguio.edu', '99999999@t.ubaguio.edu'];
+        User::whereIn('email', $emails)->delete();
+
+        // Admin
         User::create([
             'name' => 'Admin User',
-            'email' => '12345678@s.ubaguio.edu',
+            'email' => '11111111@t.ubaguio.edu',
             'password' => Hash::make('password'),
             'role' => 'admin',
             'email_verified_at' => now(),
@@ -22,10 +26,10 @@ class UserSeeder extends Seeder
             'department' => 'IT Department',
         ]);
 
-        // Create manager user
+        // Manager
         User::create([
             'name' => 'Manager User',
-            'email' => '87654321@t.ubaguio.edu',
+            'email' => '99999999@t.ubaguio.edu',
             'password' => Hash::make('password'),
             'role' => 'manager',
             'email_verified_at' => now(),

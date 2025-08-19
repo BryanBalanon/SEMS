@@ -99,12 +99,12 @@
                                         @if(Auth::user()->isManager() || Auth::user()->isAdmin())
                                             <td class="px-6 py-4 whitespace-nowrap">
                                                 <div class="text-sm font-medium text-gray-900">
-                                                    {{ $reservation->user->name }}
+                                                    {{ $reservation->user ? $reservation->user->name : ($reservation->name ?? 'Guest User') }}
                                                 </div>
                                                 <div class="text-sm text-gray-500">
-                                                    {{ $reservation->user->email }}
+                                                    {{ $reservation->user ? $reservation->user->email : ($reservation->email ?? 'No email') }}
                                                 </div>
-                                                @if($reservation->user->department)
+                                                @if($reservation->user && $reservation->user->department)
                                                     <div class="text-xs text-gray-400">
                                                         {{ $reservation->user->department }}
                                                     </div>

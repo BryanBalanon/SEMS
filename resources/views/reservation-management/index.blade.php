@@ -7,50 +7,36 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <!-- Header with Quick Actions -->
+            <!-- Header -->
             <div class="flex justify-between items-center mb-6">
                 <h3 class="text-lg font-semibold text-gray-900">Manage All Reservations</h3>
-                <div class="flex space-x-3">
-                    <a href="{{ route('reservation-management.pending') }}" 
-                       class="px-4 py-2 bg-yellow-600 text-white rounded-md hover:bg-yellow-700 transition duration-200">
-                        <i class="fas fa-clock mr-2"></i>Pending Approvals
-                    </a>
-                    <a href="{{ route('reservation-management.overdue') }}" 
-                       class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition duration-200">
-                        <i class="fas fa-exclamation-triangle mr-2"></i>Overdue
-                    </a>
-                    <a href="{{ route('reservation-management.calendar') }}" 
-                       class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition duration-200">
-                        <i class="fas fa-calendar mr-2"></i>Calendar View
-                    </a>
-                </div>
             </div>
 
             <!-- Statistics Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-6 gap-4 mb-6">
+            <div class="grid grid-cols-1 gap-4 mb-6">
                 <div class="bg-white p-4 rounded-lg shadow-sm">
                     <div class="text-sm font-medium text-gray-500">Total</div>
-                    <div class="text-2xl font-bold text-gray-900">{{ $stats['total'] }}</div>
+                    <div class="text-2xl font-bold text-gray-900">{{ $totalReservations }}</div>
                 </div>
                 <div class="bg-white p-4 rounded-lg shadow-sm">
                     <div class="text-sm font-medium text-gray-500">Pending</div>
-                    <div class="text-2xl font-bold text-yellow-600">{{ $stats['pending'] }}</div>
+                    <div class="text-2xl font-bold text-yellow-600">{{ $pendingReservations }}</div>
                 </div>
                 <div class="bg-white p-4 rounded-lg shadow-sm">
                     <div class="text-sm font-medium text-gray-500">Approved</div>
-                    <div class="text-2xl font-bold text-green-600">{{ $stats['approved'] }}</div>
+                    <div class="text-2xl font-bold text-green-600">{{ $approvedReservations }}</div>
                 </div>
                 <div class="bg-white p-4 rounded-lg shadow-sm">
                     <div class="text-sm font-medium text-gray-500">Denied</div>
-                    <div class="text-2xl font-bold text-red-600">{{ $stats['denied'] }}</div>
+                    <div class="text-2xl font-bold text-red-600">{{ $deniedReservations }}</div>
                 </div>
                 <div class="bg-white p-4 rounded-lg shadow-sm">
                     <div class="text-sm font-medium text-gray-500">Picked Up</div>
-                    <div class="text-2xl font-bold text-blue-600">{{ $stats['picked_up'] }}</div>
+                    <div class="text-2xl font-bold text-blue-600">{{ $pickedUpReservations }}</div>
                 </div>
                 <div class="bg-white p-4 rounded-lg shadow-sm">
                     <div class="text-sm font-medium text-gray-500">Completed</div>
-                    <div class="text-2xl font-bold text-purple-600">{{ $stats['completed'] }}</div>
+                    <div class="text-2xl font-bold text-purple-600">{{ $completedReservations }}</div>
                 </div>
             </div>
 
@@ -131,11 +117,56 @@
                             </select>
                             <input type="text" name="remarks" placeholder="Optional remarks..."
                                    class="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500">
-                            <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition duration-200">
+                            <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition duration-200" onclick="return validateBulkForm()">
                                 Apply to Selected
                             </button>
                         </div>
                     </form>
+                </div>
+            </div>
+
+            <!-- Generate Report (Date Range) -->
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
+                <div class="p-6">
+                    <form method="GET" action="{{ route('reservation-management.generate-pdf') }}" class="grid grid-cols-1 md:grid-cols-8 gap-4 items-end">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">From</label>
+                            <input type="date" name="date_from" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">To</label>
+                            <input type="date" name="date_to" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Borrow From</label>
+                            <input type="date" name="borrow_date_from" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Borrow To</label>
+                            <input type="date" name="borrow_date_to" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Quick Range</label>
+                            <select onchange="applyQuickRange(this)" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                                <option value="">Custom</option>
+                                <option value="30">Last 30 days</option>
+                                <option value="90">Last 90 days</option>
+                                <option value="365">Last 365 days</option>
+                            </select>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition duration-200">
+                                <i class="fas fa-file-pdf mr-2"></i>Generate Report
+                            </button>
+                        </div>
+                    </form>
+                    <script>
+                        function applyQuickRange(sel){
+                            const days=parseInt(sel.value||0); if(!days) return; const to=new Date(); const from=new Date(); from.setDate(to.getDate()-days);
+                            document.querySelector('input[name="date_from"]').value=from.toISOString().slice(0,10);
+                            document.querySelector('input[name="date_to"]').value=to.toISOString().slice(0,10);
+                        }
+                    </script>
                 </div>
             </div>
 
@@ -171,10 +202,10 @@
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap">
                                                 <div class="text-sm font-medium text-gray-900">
-                                                    {{ $reservation->user ? $reservation->user->name : $reservation->name }}
+                                                    {{ $reservation->user ? $reservation->user->name : ($reservation->name ?? 'Guest User') }}
                                                 </div>
                                                 <div class="text-sm text-gray-500">
-                                                    {{ $reservation->user ? $reservation->user->email : $reservation->email }}
+                                                    {{ $reservation->user ? $reservation->user->email : ($reservation->email ?? 'No email') }}
                                                 </div>
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap">
@@ -205,15 +236,21 @@
                                                 </div>
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                                <div class="flex space-x-2">
+                                                <div class="flex flex-wrap gap-2">
                                                     <a href="{{ route('reservation-management.show', $reservation) }}" 
-                                                       class="text-blue-600 hover:text-blue-900">
-                                                        <i class="fas fa-eye mr-1"></i>View
+                                                       class="inline-flex items-center px-3 py-1.5 rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition">
+                                                        <i class="fas fa-eye mr-1.5"></i>View
                                                     </a>
                                                     <a href="{{ route('reservation-management.edit', $reservation) }}" 
-                                                       class="text-indigo-600 hover:text-indigo-900">
-                                                        <i class="fas fa-edit mr-1"></i>Edit
+                                                       class="inline-flex items-center px-3 py-1.5 rounded-md bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+                                                        <i class="fas fa-edit mr-1.5"></i>Edit
                                                     </a>
+                                                    @if($reservation->status === 'picked_up')
+                                                        <a href="{{ route('equipment-returns.return-form', $reservation) }}" 
+                                                           class="inline-flex items-center px-3 py-1.5 rounded-md bg-green-50 text-green-700 hover:bg-green-100 border border-green-200 transition">
+                                                            <i class="fas fa-undo mr-1.5"></i>Process Return
+                                                        </a>
+                                                    @endif
                                                 </div>
                                             </td>
                                         </tr>
@@ -228,7 +265,7 @@
                         </div>
                     @else
                         <div class="text-center py-8">
-                            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="mx-auto h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
                             </svg>
                             <h3 class="mt-2 text-sm font-medium text-gray-900">No reservations found</h3>
@@ -258,5 +295,23 @@
                 document.getElementById('selectAll').indeterminate = allChecked > 0 && allChecked < totalCheckboxes;
             });
         });
+
+        // Validate bulk form before submission
+        function validateBulkForm() {
+            const selectedCheckboxes = document.querySelectorAll('.reservation-checkbox:checked');
+            const statusSelect = document.querySelector('select[name="status"]');
+            
+            if (selectedCheckboxes.length === 0) {
+                alert('Please select at least one reservation to update.');
+                return false;
+            }
+            
+            if (!statusSelect.value) {
+                alert('Please select an action to perform.');
+                return false;
+            }
+            
+            return true;
+        }
     </script>
 </x-app-layout>
